@@ -1,0 +1,922 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Solana Intelligence",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/x402/v1/investigations": {
+      "post": {
+        "summary": "Fetch a market investigation for a Solana token",
+        "operationId": "investigations",
+        "x-price-micro-usdc": "50000",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "description": "Private bearer recovery key. Generate 32 random bytes once per purchase.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "PAYMENT-SIGNATURE",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Base64 x402 v2 exact Solana payment payload, only after approval."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "coin": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_-]{1,100}$",
+                    "description": "CoinGecko asset ID"
+                  }
+                },
+                "required": [
+                  "coin"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "coin": "solana"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verified payment and frozen report",
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Awaiting independent confirmation. Retry without signing.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Quote and report hash",
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Key conflict or insufficient data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Offer expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Provider unavailable or sales disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/x402/v1/correlation": {
+      "post": {
+        "summary": "Fetch return correlation between two assets",
+        "operationId": "correlation",
+        "x-price-micro-usdc": "15000",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "description": "Private bearer recovery key. Generate 32 random bytes once per purchase.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "PAYMENT-SIGNATURE",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Base64 x402 v2 exact Solana payment payload, only after approval."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "coin": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_-]{1,100}$",
+                    "description": "CoinGecko asset ID"
+                  },
+                  "peer": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_-]{1,100}$",
+                    "description": "CoinGecko asset ID"
+                  }
+                },
+                "required": [
+                  "coin",
+                  "peer"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "coin": "solana",
+                "peer": "bonk"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verified payment and frozen report",
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Awaiting independent confirmation. Retry without signing.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Quote and report hash",
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Key conflict or insufficient data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Offer expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Provider unavailable or sales disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/x402/v1/liquidity": {
+      "post": {
+        "summary": "Analyze token liquidity against on-chain reserves",
+        "operationId": "liquidity",
+        "x-price-micro-usdc": "10000",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "description": "Private bearer recovery key. Generate 32 random bytes once per purchase.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "PAYMENT-SIGNATURE",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Base64 x402 v2 exact Solana payment payload, only after approval."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "coin": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_-]{1,100}$",
+                    "description": "CoinGecko asset ID"
+                  }
+                },
+                "required": [
+                  "coin"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "coin": "solana"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verified payment and frozen report",
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Awaiting independent confirmation. Retry without signing.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Quote and report hash",
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Key conflict or insufficient data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Offer expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Provider unavailable or sales disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/x402/v1/risk": {
+      "post": {
+        "summary": "Fetch historical downside risk and drawdown",
+        "operationId": "risk",
+        "x-price-micro-usdc": "25000",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "description": "Private bearer recovery key. Generate 32 random bytes once per purchase.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "PAYMENT-SIGNATURE",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Base64 x402 v2 exact Solana payment payload, only after approval."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "coin": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_-]{1,100}$",
+                    "description": "CoinGecko asset ID"
+                  }
+                },
+                "required": [
+                  "coin"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "coin": "solana"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verified payment and frozen report",
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Awaiting independent confirmation. Retry without signing.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Quote and report hash",
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Key conflict or insufficient data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Offer expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Provider unavailable or sales disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/x402/v1/services": {
+      "get": {
+        "summary": "Fetch paid services and prices",
+        "operationId": "services",
+        "responses": {
+          "200": {
+            "description": "Discover services and prices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/x402/v1/explorer": {
+      "get": {
+        "summary": "List consented finalized receipts",
+        "operationId": "explorer",
+        "responses": {
+          "200": {
+            "description": "List consented finalized receipts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/x402/v1/network": {
+      "get": {
+        "summary": "Search published creator strategies",
+        "operationId": "network",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "Free-text search over published creator strategies"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Creator strategy identifier to fetch"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "description": "Pagination offset into the strategy list"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listings, amounts in micro-USDC, availability, and next offset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/x402/v1/network/{id}": {
+      "post": {
+        "summary": "Run a creator strategy for its listed asset",
+        "description": "For paid listings with creatorCheckout set to si-distribution-v1 in the services catalog, use signed-in terminal checkout. Xenos reports remain available over x402.",
+        "operationId": "runStrategy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "SI-Referral",
+            "in": "header",
+            "required": false,
+            "description": "Signed referral from the creator program. Repeat on every request with the same key.",
+            "schema": {
+              "type": "string",
+              "maxLength": 76
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "description": "Private bearer recovery key. Generate 32 random bytes once per purchase.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "PAYMENT-SIGNATURE",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Base64 x402 v2 exact Solana payment payload, only after approval."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "coin": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_-]{1,100}$",
+                    "description": "CoinGecko asset ID"
+                  }
+                },
+                "required": [
+                  "coin"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "coin": "solana"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Free result or paid delivery with PAYMENT-RESPONSE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Awaiting independent confirmation. Retry without signing.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Quote and report hash",
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Listing withdrawn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Paid strategy requires signed-in marketplace checkout or the order conflicts with an existing request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Offer expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Provider unavailable or sales disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/x402/v1/publication": {
+      "post": {
+        "summary": "Publish with payer consent or withdraw a receipt",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "description": "Private bearer recovery key. Generate 32 random bytes once per purchase.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Receipt identifier from delivery"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Receipt revision being published or withdrawn"
+                  },
+                  "publish": {
+                    "type": "boolean",
+                    "description": "True to publish with payer consent, false to withdraw"
+                  },
+                  "signature": {
+                    "type": "string",
+                    "description": "For publication only. Base58 Ed25519 signature of the exact UTF-8 publication.statement from delivery."
+                  }
+                },
+                "required": [
+                  "id",
+                  "revision",
+                  "publish"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Invalid or stale authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
